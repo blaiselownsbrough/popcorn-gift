@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas you two</title>
+<meta name="claude:search" content="A playful Christmas gift reveal page reached from a QR code. Visitors tap a big popcorn kernel until it pops, then a short rhyme reveals the gift waiting at home. Red and white movie-theatre stripes with buttery yellow popcorn, like a cinema concession box.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#d7262f;--deep:light-dark(#7a0f16,#3a070b);--cream:light-dark(#fff8e6,#2a1608);--butter:#ffc93c;--ink:light-dark(#2b1206,#fff4d8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow:hidden;background:repeating-linear-gradient(90deg,var(--red) 0 44px,var(--cream) 44px 88px)}
+h1,h2{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{position:relative;z-index:2;height:100%;display:grid;place-items:center;padding:20px}
+.box{width:min(440px,100%);background:var(--cream);border:6px solid var(--deep);border-radius:22px;padding:28px 22px 26px;text-align:center;box-shadow:0 14px 0 var(--deep)}
+.stage h1{font-size:clamp(30px,8vw,40px);color:var(--red)}
+.stage p{margin:8px 0 18px;font-weight:700}
+#kernel{width:150px;height:150px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a6,var(--butter) 45%,#d99a12);cursor:pointer;display:block;margin:0 auto;font:800 15px Nunito,sans-serif;color:#5a3300;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12),0 8px 0 #b37800;transition:transform .12s}
+#kernel:active{transform:scale(.93)}
+#kernel:focus-visible{outline:4px solid var(--red);outline-offset:4px}
+.wiggle{animation:wig .25s}
+@keyframes wig{25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.08)}}
+#hint{margin-top:16px;font-size:14px;opacity:.8}
+.reveal{display:none}
+.reveal.on{display:block;animation:up .6s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(24px) scale(.95)}}
+.reveal h2{font-size:clamp(28px,7.5vw,36px);color:var(--red)}
+.poem{margin:16px 0;font-size:17px;font-weight:700;line-height:1.6}
+.gift{background:var(--red);color:#fff;border-radius:14px;padding:14px 12px;margin:18px 0 12px}
+.gift b{display:block;font-family:Bungee,sans-serif;font-weight:400;font-size:20px;line-height:1.15;margin-top:4px}
+.gift span{font-size:14px;opacity:.9}
+.sign{font-weight:800;margin:14px 0 0}
+#again{margin-top:14px;background:none;border:2px solid var(--deep);color:var(--ink);border-radius:999px;padding:10px 18px;font:700 15px Nunito,sans-serif;cursor:pointer;min-height:44px}
+.pop{position:fixed;z-index:3;pointer-events:none;width:34px;height:30px;animation:fly 1.6s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+</style>
+<main>
+  <div class="box">
+    <div class="stage" id="stage">
+      <h1>Hold up!</h1>
+      <p>Your present is a little too big for this box. Tap the kernel to find out what it is.</p>
+      <button id="kernel" aria-label="Tap the kernel">TAP ME</button>
+      <div id="hint">Keep tapping… it's heating up</div>
+    </div>
+    <div class="reveal" id="reveal" aria-live="polite">
+      <h2>Movie night just got an upgrade</h2>
+      <div class="poem">
+        Your old red popper has popped its last,<br>
+        its kernel-shooting days are past.<br>
+        So here's a fresh start for every show:<br>
+        stirred, buttery, and ready to go.<br>
+        It isn't here, it's back at home,<br>
+        sitting on the counter all alone,<br>
+        waiting for you two to grab a bowl<br>
+        and press play on the next episode.
+      </div>
+      <div class="gift"><span>Waiting for you at home</span><b>A brand new popcorn popper</b></div>
+      <p class="sign">Merry Christmas! Love, Blaise</p>
+      <button id="again">Pop it again</button>
+    </div>
+  </div>
+</main>
+<script>
+{
+  const k=document.getElementById('kernel'),hint=document.getElementById('hint'),stage=document.getElementById('stage'),rev=document.getElementById('reveal');
+  const lines=['Keep tapping… it\'s heating up','Getting warmer…','Almost there…','Here it comes!'];
+  let taps=0;
+  const svg='<svg viewBox="0 0 34 30" xmlns="http://www.w3.org/2000/svg"><g fill="#fffaf0" stroke="#e8c27a" stroke-width="1.2"><circle cx="10" cy="14" r="8"/><circle cx="21" cy="10" r="8"/><circle cx="23" cy="20" r="7"/><circle cx="13" cy="22" r="6"/></g><circle cx="17" cy="16" r="3" fill="#ffc93c"/></svg>';
+  function burst(n){
+    const r=k.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    for(let i=0;i<n;i++){
+      const p=document.createElement('div');p.className='pop';p.innerHTML=svg;
+      const a=Math.random()*Math.PI*2,d=120+Math.random()*Math.max(innerWidth,innerHeight)*.6;
+      p.style.left=(cx-17)+'px';p.style.top=(cy-15)+'px';
+      p.style.setProperty('--x',Math.cos(a)*d+'px');p.style.setProperty('--y',Math.sin(a)*d+'px');
+      p.style.setProperty('--r',(Math.random()*720-360)+'deg');
+      document.body.appendChild(p);setTimeout(()=>p.remove(),1700);
+    }
+  }
+  k.addEventListener('click',()=>{
+    taps++;
+    k.classList.remove('wiggle');void k.offsetWidth;k.classList.add('wiggle');
+    burst(taps*2);
+    if(taps<5){hint.textContent=lines[Math.min(taps-1,3)];return}
+    burst(60);
+    setTimeout(()=>{stage.style.display='none';rev.classList.add('on');burst(40)},350);
+  });
+  document.getElementById('again').addEventListener('click',()=>{
+    taps=0;rev.classList.remove('on');stage.style.display='block';hint.textContent=lines[0];
+  });
+}
+</script>
+</body>
+</html>
